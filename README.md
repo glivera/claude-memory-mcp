@@ -186,7 +186,14 @@ as $$
 $$;
 ```
 
-**(Optional) Apply v0.2 orchestration layer.** If you want `goal`, `deviation`, `counter_argument`, and `compliance_check` memory types plus the three new tools, additionally run the migration file [`migrations/003_orchestration_hardening.sql`](migrations/003_orchestration_hardening.sql) in the Supabase SQL editor. Fully additive — safe to apply anytime, even on a populated database. Skip if you only need v0.1 functionality.
+**Apply the migrations, in order (required).** The table above is only the v0.1 base. The current server (v0.5) writes `linked_to`, `relation`, `status`, `provenance` and `trust_score` on every `remember`, and its recall calls the `_v2` RPCs, so on a base-only database the first save fails with an insert error. Run these files in the Supabase SQL editor, one at a time, in this order:
+
+1. [`migrations/003_orchestration_hardening.sql`](migrations/003_orchestration_hardening.sql): `linked_to` / `relation` / `status` columns, the extra memory types, the orchestration RPCs. Fully additive, safe on a populated database.
+2. [`migrations/004_hybrid_recall_provenance.sql`](migrations/004_hybrid_recall_provenance.sql): `provenance` / `trust_score` columns.
+3. [`migrations/005_recall_full_columns.sql`](migrations/005_recall_full_columns.sql): the `all_global_match_memories_v2` and `match_memories_with_links_v2` RPCs that `recall` calls.
+4. [`migrations/008_filtered_recall_iterative_scan.sql`](migrations/008_filtered_recall_iterative_scan.sql): makes project-filtered recall return the full result count. Needs pgvector 0.8 or newer.
+
+Migration 007 is shelved and not needed. There is no 006 by design. See [`migrations/README.md`](migrations/README.md).
 
 ### 2. Clone and Configure
 
@@ -234,7 +241,7 @@ Verify it's running:
 
 ```bash
 curl -s http://localhost:3101/health
-# {"status":"ok","sessions":0}
+# {"status":"ok"}
 ```
 
 ### 4. Connect to Claude Code
@@ -265,7 +272,7 @@ Or manually add to `~/.claude.json` under `mcpServers`:
 
 > **Important:** The `Authorization` header is required. Without it, Claude Code tries OAuth discovery, fails, and shows only an `authenticate` tool instead of the real memory tools. The token value can be anything — the server does not validate it — but the header must be present to bypass the OAuth flow.
 
-Restart Claude Code. Verify by asking Claude: *"What MCP tools do you have?"* — you should see `remember`, `recall`, `forget`, `project_status`, and the pattern tools.
+Restart Claude Code. Verify by asking Claude: *"What MCP tools do you have?"* — you should see all 13 tools: `remember`, `recall`, `forget`, `project_status`, the four `pattern_*` tools and the five orchestration tools. If you only see `authenticate`, see [Troubleshooting](#troubleshooting).
 
 ## Troubleshooting
 
@@ -314,11 +321,25 @@ Save a memory with automatic embedding generation.
 | Parameter | Type | Required | Description |
 |---|---|---|---|
 | `project_id` | string | Yes | Kebab-case project identifier (e.g., `my-app`) |
-| `memory_type` | enum | Yes | One of: `decision`, `bug_fix`, `pattern`, `context`, `blocker`, `learning`, `convention`, `dependency` |
+| `memory_type` | enum | Yes | One of: `decision`, `bug_fix`, `pattern`, `context`, `blocker`, `learning`, `convention`, `dependency`, `goal`, `deviation`, `counter_argument`, `compliance_check` |
 | `title` | string | Yes | Short title (max 120 chars), used for search |
 | `content` | string | Yes | Full memory content |
 | `tags` | string[] | No | Tags for filtering |
 | `expires_in_days` | number | No | Auto-expire after N days |
+| `session_id` | string | No | Free-form session identifier |
+| `linked_to` | string[] (UUIDs) | No | Memories this one relates to (use with `relation`) |
+| `relation` | enum | No | `counters`, `fulfills`, `deviates_from`, `blocks`, `resolves`, `supersedes` |
+| `status` | enum | No | `open` (default), `resolved`, `waived`, `superseded` |
+| `provenance` | enum | No | `user_authored` (default), `agent_inferred`, `recalled_external` |
+| `trust_score` | number (0 to 1) | No | Default `1.0`, or `0.5` when `provenance` is `recalled_external` |
+
+**Example:**
+
+```
+remember(project_id: "my-project", memory_type: "decision", title: "Use Postgres for the job queue", content: "Chose Postgres over Redis: one less service to run.", tags: ["architecture"])
+```
+
+**Result:** `{ id, project_id, title, memory_type, created_at, linked_to, relation, status, provenance, trust_score }`. Without the migrations from Setup step 1 the insert fails; the first save is the quickest way to check that they were applied.
 
 ### `recall`
 
@@ -422,9 +443,9 @@ Mark patterns as converted to SKILL.md files so they no longer appear in `patter
 
 ---
 
-## Orchestration Tools (v0.2, optional)
+## Orchestration Tools (v0.2)
 
-These five tools become available after applying [`migrations/003_orchestration_hardening.sql`](migrations/003_orchestration_hardening.sql). They enable multi-agent orchestration — plan enforcement, decision stress-testing, compliance trends, and status closure — on top of the same unified memory table.
+These five tools need the migrations from Setup step 1 ([`migrations/003_orchestration_hardening.sql`](migrations/003_orchestration_hardening.sql) is the base of them). They enable multi-agent orchestration — plan enforcement, decision stress-testing, compliance trends, and status closure — on top of the same unified memory table.
 
 ### `goal_progress`
 
@@ -492,7 +513,7 @@ The `remember` tool now accepts four additional types:
 - `remember` additionally accepts: `linked_to` (UUID[]), `relation` (enum), `status` (`open` | `resolved` | `waived` | `superseded`, default `open`)
 - `recall` additionally accepts: `status` (filter), `follow_links` (bool), `linked_type` (string, filter linked memories by their type)
 
-Existing callers on v0.1 signatures continue to work unchanged — all new fields default to safe values.
+Existing callers on v0.1 signatures continue to work unchanged: all new fields default to safe values (the database columns still have to exist, see Setup step 1).
 
 ---
 
@@ -543,8 +564,8 @@ Save a session summary:
 
 ### Cross-Project Knowledge
 
-Save reusable knowledge without `project_id`:
-`remember(memory_type="pattern", title="...", content="...", tags=["cross-project", ...])`
+`project_id` is required on every `remember`, so file reusable knowledge under the current project and tag it so it can be found from any project (`recall` without a `project_id` searches all projects):
+`remember(project_id=<current>, memory_type="pattern", title="...", content="...", tags=["cross-project", ...])`
 
 ### Skill Patterns (automatic)
 

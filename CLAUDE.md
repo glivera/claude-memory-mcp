@@ -11,7 +11,7 @@
 - **Language:** TypeScript 5.x (strict mode, ES modules)
 - **MCP SDK:** @modelcontextprotocol/sdk ^1.12.1
 - **Transport:** Streamable HTTP (Express 5, port 3101)
-- **Database:** Supabase PostgreSQL + pgvector (cloud instance `nlvvhfwagdlfjjhouuae`)
+- **Database:** Supabase PostgreSQL + pgvector (cloud instance `<your-project-ref>`)
 - **Embeddings:** OpenAI text-embedding-3-small (1536 dims, direct API)
 - **Testing:** Vitest (206 unit tests)
 
@@ -139,7 +139,7 @@ tests/unit/             — 206 tests (mirrors src/ structure, mocks Supabase+Op
 - MCP client loses session after container restart — requires Claude Code session restart
 - `.env.example` still references OpenRouter (outdated, actual config uses direct OpenAI)
 - dev and memory-mcp services both bind port 3101 — can't run simultaneously
-- Shared instance nlvvhfwagdlfjjhouuae is IOPS-capped; ss_wl_events (other project, 5.8 GB) evicts this table's working set; cold project-filtered recall 0.3 to 1.4 s, warm under 20 ms (measured 2026-10-20 after 008). Neighbour cleanup done 2026-10-20: warm DB recall 2.5 to 7 ms, latency is network (REST floor 140 to 220 ms). Index 007 (hv512 HNSW) SHELVED, see docs/PLAN-index-tuning-2026-10-20.md.
+- Shared instance <your-project-ref> is IOPS-capped; ss_wl_events (other project, 5.8 GB) evicts this table's working set; cold project-filtered recall 0.3 to 1.4 s, warm under 20 ms (measured 2026-10-20 after 008). Neighbour cleanup done 2026-10-20: warm DB recall 2.5 to 7 ms, latency is network (REST floor 140 to 220 ms). Index 007 (hv512 HNSW) SHELVED, see docs/PLAN-index-tuning-2026-10-20.md.
 
 ## v0.2 — Orchestration & Hardening (released 2026-04-19)
 

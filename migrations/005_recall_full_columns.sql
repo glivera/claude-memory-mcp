@@ -10,7 +10,7 @@
 -- Prepared per architect plan rev.2 (audit e4179a72, 2026-08-15),
 -- bodies captured verbatim from the LIVE pg_proc dumps of
 -- `all_global_match_memories` and `match_memories_with_links_rpc`
--- (project nlvvhfwagdlfjjhouuae, dumped 2026-08-15) -- NOT from
+-- (project <your-project-ref>, dumped 2026-08-15) -- NOT from
 -- README.md or migration 003, both of which were stale (no
 -- min_created_at param on the base RPC).
 --

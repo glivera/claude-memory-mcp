@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Usage: bin/apply-007-hv512.sh [--dry-run]
+# Usage: SUPABASE_PROJECT_REF=<your-project-ref> bin/apply-007-hv512.sh [--dry-run]
 set -euo pipefail
 
 case "${1:-}" in
@@ -11,7 +11,7 @@ esac
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 SQL_FILE="$ROOT/migrations/007_hv512_hnsw_index.sql"
-REF=nlvvhfwagdlfjjhouuae
+REF="${SUPABASE_PROJECT_REF:?set SUPABASE_PROJECT_REF to your Supabase project ref}"
 IDX=idx_agpm_embedding_hv512
 RUN_ID="apply007-$(date -u +%Y%m%dT%H%M%SZ)"
 LOG="/tmp/$RUN_ID.log"

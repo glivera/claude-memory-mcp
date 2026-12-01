@@ -3,6 +3,7 @@
 > **Scope:** memory-mcp v0.1.x → v0.2.x
 > **Breaking changes:** None intentional (additive schema + tool signatures)
 > **Required action for existing users:** Optional — see [Do I need to migrate?](#do-i-need-to-migrate)
+> **Update (v0.5):** this guide was written for v0.2, when the orchestration layer was opt-in. The current server (v0.5) writes the `linked_to`, `relation`, `status`, `provenance` and `trust_score` columns on every `remember`, so migrations 003, 004, 005 and 008 are now required for a working install. See the README, Setup step 1.
 
 ---
 

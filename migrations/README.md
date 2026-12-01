@@ -1,6 +1,6 @@
 # migrations
 
-SQL applied by hand to the shared personal Supabase instance nlvvhfwagdlfjjhouuae. Only memory-mcp's own tables and functions live here (all_global_project_memory, skill_patterns and their RPCs). Some files are documentation copies of changes first run through the Supabase MCP.
+SQL applied by hand to the shared personal Supabase instance <your-project-ref>. Only memory-mcp's own tables and functions live here (all_global_project_memory, skill_patterns and their RPCs). Some files are documentation copies of changes first run through the Supabase MCP.
 
 ## Files
 

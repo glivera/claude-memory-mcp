@@ -26,7 +26,7 @@ Post-apply measurement (all rows returned 5/5):
 
 ## Trigger
 
-Hub Supabase load audit 2026-10-19 (personal instance nlvvhfwagdlfjjhouuae): INSERT 6,891 calls at 646 ms mean; all_global_match_memories 11,233 calls at 268 ms; all_global_match_memories_v2 7,273 calls at 384 ms. Diagnosis was read-only (pg_stat_statements, pg_statio, EXPLAIN ANALYZE via Management API read_only).
+Hub Supabase load audit 2026-10-19 (personal instance <your-project-ref>): INSERT 6,891 calls at 646 ms mean; all_global_match_memories 11,233 calls at 268 ms; all_global_match_memories_v2 7,273 calls at 384 ms. Diagnosis was read-only (pg_stat_statements, pg_statio, EXPLAIN ANALYZE via Management API read_only).
 
 ## Findings
 

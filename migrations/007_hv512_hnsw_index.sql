@@ -35,7 +35,7 @@
 --     the graph may not fit and pgvector will log a NOTICE and finish
 --     slower. Expected minutes, not hours, at 13.8k rows.
 --   - Touches ONLY public.all_global_project_memory (memory-mcp's
---     own table on the shared personal instance nlvvhfwagdlfjjhouuae).
+--     own table on the shared personal instance <your-project-ref>).
 --
 -- Rollback: DROP INDEX CONCURRENTLY IF EXISTS
 --   public.idx_agpm_embedding_hv512;  (no reader depends on it yet)
